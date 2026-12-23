@@ -1,0 +1,195 @@
+{
+  "entities": {
+    "UserProfile": {
+      "title": "UserProfile",
+      "description": "Student account profile and study preferences isolated under users/{userId}.",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "displayName": { "type": "string", "minLength": 1, "maxLength": 120 },
+        "email": { "type": "string", "format": "email", "maxLength": 200 },
+        "photoURL": { "type": "string", "maxLength": 1000 },
+        "institution": { "type": "string", "maxLength": 160 },
+        "major": { "type": "string", "maxLength": 120 },
+        "dailyStudyGoalMinutes": { "type": "integer" },
+        "themePreference": { "type": "string", "enum": ["dark", "light"] },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["uid", "displayName", "createdAt", "updatedAt"]
+    },
+    "StudyMaterial": {
+      "title": "StudyMaterial",
+      "description": "Uploaded study document metadata and extracted text stored per student.",
+      "type": "object",
+      "properties": {
+        "ownerId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "title": { "type": "string", "minLength": 1, "maxLength": 200 },
+        "fileName": { "type": "string", "minLength": 1, "maxLength": 240 },
+        "fileType": { "type": "string", "enum": ["pdf", "docx", "txt", "md"] },
+        "fileSizeBytes": { "type": "integer" },
+        "pageCount": { "type": "integer" },
+        "wordCount": { "type": "integer" },
+        "topic": { "type": "string", "maxLength": 120 },
+        "contentPreview": { "type": "string", "maxLength": 1200 },
+        "extractedText": { "type": "string", "maxLength": 450000 },
+        "hasSummary": { "type": "boolean" },
+        "flashcardCount": { "type": "integer" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["ownerId", "title", "fileName", "fileType", "fileSizeBytes", "wordCount", "extractedText", "hasSummary", "flashcardCount", "createdAt", "updatedAt"]
+    },
+    "MaterialSummary": {
+      "title": "MaterialSummary",
+      "description": "Structured AI-generated summary linked to a student's uploaded material.",
+      "type": "object",
+      "properties": {
+        "ownerId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "materialId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "materialTitle": { "type": "string", "maxLength": 200 },
+        "overview": { "type": "string", "maxLength": 8000 },
+        "introduction": { "type": "string", "maxLength": 8000 },
+        "importantConcepts": { "type": "array" },
+        "keyPoints": { "type": "array" },
+        "definitions": { "type": "array" },
+        "importantTopics": { "type": "array" },
+        "conclusion": { "type": "string", "maxLength": 6000 },
+        "provider": { "type": "string", "maxLength": 64 },
+        "model": { "type": "string", "maxLength": 120 },
+        "chunksProcessed": { "type": "integer" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["ownerId", "materialId", "overview", "introduction", "importantConcepts", "keyPoints", "definitions", "importantTopics", "conclusion", "createdAt", "updatedAt"]
+    },
+    "Flashcard": {
+      "title": "Flashcard",
+      "description": "Interactive study flashcard generated from a material with mastery tracking.",
+      "type": "object",
+      "properties": {
+        "ownerId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "materialId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "materialTitle": { "type": "string", "maxLength": 200 },
+        "question": { "type": "string", "minLength": 1, "maxLength": 1500 },
+        "answer": { "type": "string", "minLength": 1, "maxLength": 3000 },
+        "topic": { "type": "string", "minLength": 1, "maxLength": 120 },
+        "difficulty": { "type": "string", "enum": ["easy", "medium", "hard"] },
+        "status": { "type": "string", "enum": ["new", "known", "difficult"] },
+        "reviewCount": { "type": "integer" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["ownerId", "materialId", "question", "answer", "topic", "difficulty", "status", "reviewCount", "createdAt", "updatedAt"]
+    },
+    "Quiz": {
+      "title": "Quiz",
+      "description": "Generated quiz definition with sealed answer key token so plaintext answers stay hidden before submission.",
+      "type": "object",
+      "properties": {
+        "ownerId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "materialId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "title": { "type": "string", "minLength": 1, "maxLength": 200 },
+        "topicFilter": { "type": "string", "maxLength": 120 },
+        "difficulty": { "type": "string", "enum": ["easy", "medium", "hard"] },
+        "questionCount": { "type": "integer" },
+        "timerMinutes": { "type": "integer" },
+        "questions": { "type": "array" },
+        "answerKeyToken": { "type": "string", "maxLength": 120000 },
+        "status": { "type": "string", "enum": ["ready", "completed"] },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["ownerId", "title", "difficulty", "questionCount", "questions", "answerKeyToken", "status", "createdAt", "updatedAt"]
+    },
+    "QuizAttempt": {
+      "title": "QuizAttempt",
+      "description": "Immutable graded quiz attempt record with topic-wise breakdown and weak-topic identification.",
+      "type": "object",
+      "properties": {
+        "ownerId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "quizId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "quizTitle": { "type": "string", "maxLength": 200 },
+        "difficulty": { "type": "string", "enum": ["easy", "medium", "hard"] },
+        "scorePercent": { "type": "number" },
+        "correctCount": { "type": "integer" },
+        "totalQuestions": { "type": "integer" },
+        "durationSeconds": { "type": "integer" },
+        "topicPerformance": { "type": "array" },
+        "weakTopics": { "type": "array" },
+        "results": { "type": "array" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["ownerId", "quizId", "quizTitle", "scorePercent", "correctCount", "totalQuestions", "topicPerformance", "weakTopics", "results", "createdAt"]
+    },
+    "StudySchedule": {
+      "title": "StudySchedule",
+      "description": "Adaptive study plan with weighted 30-minute sessions and dedicated pre-exam revision day.",
+      "type": "object",
+      "properties": {
+        "ownerId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "title": { "type": "string", "minLength": 1, "maxLength": 200 },
+        "examDate": { "type": "string", "maxLength": 40 },
+        "hoursPerDay": { "type": "number" },
+        "sessionDurationMinutes": { "type": "integer" },
+        "topics": { "type": "array" },
+        "topicWeights": { "type": "array" },
+        "days": { "type": "array" },
+        "warning": { "type": "string", "maxLength": 600 },
+        "completedSessionIds": { "type": "array" },
+        "totalSessions": { "type": "integer" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["ownerId", "title", "examDate", "hoursPerDay", "sessionDurationMinutes", "topics", "topicWeights", "days", "completedSessionIds", "totalSessions", "createdAt", "updatedAt"]
+    },
+    "ProgressRecord": {
+      "title": "ProgressRecord",
+      "description": "Aggregated activity log entry tracking study sessions and learning events.",
+      "type": "object",
+      "properties": {
+        "ownerId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "eventType": { "type": "string", "enum": ["material_uploaded", "summary_generated", "flashcards_created", "quiz_completed", "session_completed", "plan_created"] },
+        "label": { "type": "string", "minLength": 1, "maxLength": 240 },
+        "topic": { "type": "string", "maxLength": 120 },
+        "durationMinutes": { "type": "integer" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["ownerId", "eventType", "label", "durationMinutes", "createdAt"]
+    }
+  },
+  "firestore": {
+    "/users/{userId}": {
+      "schema": { "$ref": "#/entities/UserProfile" },
+      "description": "Private student account profile isolated to the owning Firebase user."
+    },
+    "/users/{userId}/materials/{materialId}": {
+      "schema": { "$ref": "#/entities/StudyMaterial" },
+      "description": "Uploaded study documents and extracted text owned by userId."
+    },
+    "/users/{userId}/summaries/{summaryId}": {
+      "schema": { "$ref": "#/entities/MaterialSummary" },
+      "description": "Structured AI summaries generated from the student's materials."
+    },
+    "/users/{userId}/flashcards/{flashcardId}": {
+      "schema": { "$ref": "#/entities/Flashcard" },
+      "description": "Study flashcards with known/difficult mastery tracking."
+    },
+    "/users/{userId}/quizzes/{quizId}": {
+      "schema": { "$ref": "#/entities/Quiz" },
+      "description": "Quiz definitions storing client-safe prompts and sealed answerKeyToken."
+    },
+    "/users/{userId}/attempts/{attemptId}": {
+      "schema": { "$ref": "#/entities/QuizAttempt" },
+      "description": "Immutable graded quiz attempts with weak-topic detection."
+    },
+    "/users/{userId}/studySchedules/{scheduleId}": {
+      "schema": { "$ref": "#/entities/StudySchedule" },
+      "description": "Adaptive study plans computed with largest-remainder interleaving."
+    },
+    "/users/{userId}/progress/{progressId}": {
+      "schema": { "$ref": "#/entities/ProgressRecord" },
+      "description": "Learning activity and study-time log entries."
+    }
+  }
+}
